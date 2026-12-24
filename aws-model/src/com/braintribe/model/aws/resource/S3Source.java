@@ -15,6 +15,7 @@
 // ============================================================================
 package com.braintribe.model.aws.resource;
 
+import com.braintribe.model.generic.annotation.meta.MaxLength;
 import com.braintribe.model.generic.reflection.EntityType;
 import com.braintribe.model.generic.reflection.EntityTypes;
 import com.braintribe.model.resource.source.ResourceSource;
@@ -23,6 +24,8 @@ public interface S3Source extends ResourceSource {
 
 	final EntityType<S3Source> T = EntityTypes.T(S3Source.class);
 	
+	/** S3 permits at most 1024 UTF-8 bytes; character capacity must not impose a lower limit. */
+	@MaxLength(1024)
 	String getKey();
 	void setKey(String key);
 	
