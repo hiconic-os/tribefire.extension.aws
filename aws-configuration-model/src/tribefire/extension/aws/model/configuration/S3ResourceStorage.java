@@ -41,5 +41,15 @@ public interface S3ResourceStorage extends ResourceStorage, HasCacheOptions {
 	String getKeyPrefix();
 	void setKeyPrefix(String keyPrefix);
 
+	/**
+	 * Optional key layout relative to keyPrefix. Variables: path, uploadId, fullFileName,
+	 * fileName (without final extension), fileExtension (without dot), resourceId.
+	 * path uses StoreResourcePayload.storagePath, or a UTC yyyy/MM/dd/HH directory.
+	 * Omitting uploadId permits key reuse: the caller must manage collision/overwrite/deletion
+	 * semantics. No template and no path hint preserve the legacy key-generation strategy.
+	 */
+	String getKeyTemplate();
+	void setKeyTemplate(String keyTemplate);
+
 	
 }

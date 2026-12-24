@@ -53,6 +53,8 @@ public class S3ResourceStorage extends AbstractResourceStorage<S3InputStreamResu
 	private S3Connector s3Connection = null;
 	private String bucketName;
 	private String pathPrefix = null;
+	private S3KeyTemplate keyTemplate;
+	private static final S3KeyTemplate DEFAULT_TEMPLATE = S3KeyTemplate.parse(S3KeyTemplate.DEFAULT).get();
 
 	@Required
 	public void setS3Connection(S3Connector s3Connection) {
@@ -70,6 +72,22 @@ public class S3ResourceStorage extends AbstractResourceStorage<S3InputStreamResu
 		this.pathPrefix = pathPrefix;
 	}
 	
+	@Configurable
+	public void setKeyTemplate(String source) {
+		if (source == null) { keyTemplate = null; return; }
+		var parsed = S3KeyTemplate.parse(source);
+		if (parsed.isUnsatisfied()) throw new com.braintribe.gm.model.reason.UnsatisfiedMaybeTunneling(parsed);
+		keyTemplate = parsed.get();
+	}
+
+	Maybe<String> key(StoreResourcePayload request) {
+		if (keyTemplate == null && (request.getStoragePath() == null || request.getStoragePath().isBlank()))
+			return Maybe.complete(generateKey(request.getData()));
+		var template = keyTemplate == null ? DEFAULT_TEMPLATE : keyTemplate;
+		return template.render(request.getData(), request.getStoragePath(), pathPrefix,
+			S3Tools.newDateStructuredIndividualShardingPath(), UUID.randomUUID().toString());
+	}
+
 	@Override
 	public String storageId() {
 		return "s3-storage";
@@ -125,7 +143,9 @@ public class S3ResourceStorage extends AbstractResourceStorage<S3InputStreamResu
 		Resource resource = request.getData();
 		StopWatch stopWatch = new StopWatch();
 
-		String key = generateKey(resource);
+		var keyResult = key(request);
+		if (keyResult.isUnsatisfied()) return keyResult.emptyCast();
+		String key = keyResult.get();
 		
 		stopWatch.intermediate("Preparation");
 

@@ -35,6 +35,11 @@ limitations under the License.
     <dependencies>
         <dependency>
             <groupId>tribefire.extension.aws</groupId>
+            <artifactId>aws-rx-module</artifactId>
+            <version>${V.tribefire.extension.aws}</version>
+        </dependency>
+        <dependency>
+            <groupId>tribefire.extension.aws</groupId>
             <artifactId>aws-processing</artifactId>
             <version>${V.tribefire.extension.aws}</version>
         </dependency>

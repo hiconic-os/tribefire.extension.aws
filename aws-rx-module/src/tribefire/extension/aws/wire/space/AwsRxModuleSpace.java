@@ -52,6 +52,7 @@ public class AwsRxModuleSpace implements RxModuleContract {
 		bean.setStorageId(config.getStorageId());
 		bean.setBucketName(config.getBucketName());
 		bean.setKeyPrefix(config.getKeyPrefix());
+		bean.setKeyTemplate(config.getKeyTemplate());
 		
 		var cacheOptions = config.getCacheOptions();
 		
