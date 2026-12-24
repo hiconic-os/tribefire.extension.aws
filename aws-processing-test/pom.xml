@@ -34,6 +34,11 @@ limitations under the License.
     </licenses>
     <dependencies>
         <dependency>
+            <groupId>com.braintribe.gm</groupId>
+            <artifactId>modeled-yaml-config</artifactId>
+            <version>${V.com.braintribe.gm}</version>
+        </dependency>
+        <dependency>
             <groupId>tribefire.extension.aws</groupId>
             <artifactId>aws-rx-module</artifactId>
             <version>${V.tribefire.extension.aws}</version>

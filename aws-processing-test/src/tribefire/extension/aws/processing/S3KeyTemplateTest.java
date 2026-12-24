@@ -61,4 +61,13 @@ public class S3KeyTemplateTest {
         request.setStoragePath("repo/g/a/1");var source=(S3Source)storage.storePayload(request).get().getResourceSource();assertEquals("prefix/repo/g/a/1/a.jar",source.getKey());assertEquals(List.of(source.getKey()),transferred);
         storage.setKeyPrefix("changed");var remove=DeleteResourcePayload.T.create();remove.setResourceSource(source);assertTrue(storage.deletePayload(remove).get().getDeleted());assertEquals(transferred,deleted);
     }
+    @Test public void yamlConfigurationPreservesStorageVariablesThroughItsOwnPlaceholderLayer() {
+        String yaml="storageId: test\nawsConnectionId: test\nbucketName: test-bucket\nkeyTemplate: '$${path}/$${uploadId}-$${fullFileName}'\n";
+        var loader=new com.braintribe.gm.config.yaml.ModeledYamlConfigurationLoader().variableResolver(name->{throw new AssertionError("Storage variable must not resolve as an environment property: "+name);});
+        var loaded=loader.loadConfig(tribefire.extension.aws.model.configuration.S3ResourceStorage.T,()->new ByteArrayInputStream(yaml.getBytes(StandardCharsets.UTF_8)));
+        assertTrue(loaded.isUnsatisfied()?loaded.whyUnsatisfied().stringify():"",loaded.isSatisfied());
+        assertEquals("${path}/${uploadId}-${fullFileName}",loaded.get().getKeyTemplate());
+        assertEquals("prefix/p/upload-123-a.jar",render(loaded.get().getKeyTemplate(),"a.jar","p"));
+    }
+
 }

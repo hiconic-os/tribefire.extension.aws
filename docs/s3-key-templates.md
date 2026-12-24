@@ -8,7 +8,7 @@ The S3 storage configuration supports an optional `keyTemplate`, relative to `ke
 
 ```yaml
 keyPrefix: pocidade
-keyTemplate: '${path}/${uploadId}-${fullFileName}'
+keyTemplate: '$${path}/$${uploadId}-$${fullFileName}'
 ```
 
 | Variable | Meaning |
@@ -20,7 +20,11 @@ keyTemplate: '${path}/${uploadId}-${fullFileName}'
 | `fileExtension` | Final extension without its dot, or an empty string |
 | `resourceId` | The resource's ID; requesting this variable without an ID is an error |
 
-Supported layouts include:
+RX configuration itself expands placeholders. In a YAML configuration, `$$` escapes a dollar
+sign for that outer layer, so the S3 expert receives `${path}/${uploadId}-${fullFileName}`.
+Programmatic `setKeyTemplate` calls use the unescaped template directly.
+
+Supported templates as received by the S3 expert include:
 
 ```text
 ${path}/${uploadId}-${fullFileName}
